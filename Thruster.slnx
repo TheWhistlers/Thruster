@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="TestThruster/TestThruster.csproj" />
+  <Project Path="Thruster/Thruster.csproj" />
+</Solution>
