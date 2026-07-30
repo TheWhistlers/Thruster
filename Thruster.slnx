@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/solution/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="TestThruster/TestThruster.csproj" />
+  <Project Path="Thruster/Thruster.csproj" />
+</Solution>
