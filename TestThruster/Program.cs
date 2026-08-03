@@ -1,4 +1,6 @@
-﻿using Thruster.IoC;
+﻿using System.IO;
+
+using Thruster.IoC;
 using Thruster.IoC.Data;
 
 namespace TestThruster;
@@ -23,13 +25,13 @@ internal class Dog(string name, string breed, Person owner)
     {
         return $"Dog(Name: {Name}, Breed: {Breed}, Owner: {Owner})";
     }
-}
+    }
 
 
-internal class Program
-{
-    static void Main(string[] args)
+    internal class Program
     {
+        static void Main(string[] args)
+        {
         var config = new ResourceConfiguration("#config.toml", false);
         foreach (var (k,v) in ObjectPool.GLOBAL_OBJECT_POOL.Pool)
             Console.WriteLine($"{k}: {v}");
