@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using Tomlyn.Model;
 
 namespace Thruster.IoC.Data;
 
@@ -15,17 +16,17 @@ public class ObjectPool(string identifier)
      */
     public static readonly ObjectPool GLOBAL_OBJECT_POOL = new ObjectPool("global");
     protected string Identifier { get; set; } = identifier;
-    public Dictionary<string, object?> Pool { get; set; } = new Dictionary<string, object?>();
-    public static ObjectPool Current { get; internal set; } = GLOBAL_OBJECT_POOL;
+    public Dictionary<string, object?> Dict { get; protected set; } = new Dictionary<string, object?>();
+    public static (ObjectPool, TomlTable?) Current { get; internal set; } = (GLOBAL_OBJECT_POOL, null);
 
-    public bool ContainsByKey(string key)
+    public bool ContainsKey(string key)
     {
-        return Pool.ContainsKey(key);
+        return Dict.ContainsKey(key);
     }
 
     public T TryGetObject<T>(string key)
     {
-        if (Pool.TryGetValue(key, out var value))
+        if (Dict.TryGetValue(key, out var value))
         {
             if (value == null)
                 throw new ArgumentNullException($"Value for key {key} is null");

@@ -54,7 +54,7 @@ Run it and you'll get a print of "Hello Thruster!"
 * Class type are supported as well
 
 ```C#
-internl class Person(string name, int age)
+internal class Person(string name, int age)
 {
   public string Name { get; set; } = name;
   public int Age { get; set; } = age;

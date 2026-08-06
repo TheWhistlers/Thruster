@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
 using System.Text;
+using Tomlyn.Model;
 
 namespace Thruster.IoC.Data;
 
@@ -58,6 +61,33 @@ public static class TypeMapper
      */
     public static Type GetTypeByName(string typeName)
     {
-        return _typeMap.TryGetValue(typeName, out var type) ? type : throw new Exception($"Type '{typeName}' not found.");
+        Type type;
+        /*
+         * If it is a built-in type, get the corresponding Type object from the dictionary; otherwise, look for the corresponding type in the current assembly.
+         * 如果不是内置类型，则在当前程序集的类型中查找对应的类型
+         */
+        if (IsBuiltInType(typeName))
+        {
+            type = GetBuiltInType(typeName);
+        }
+        else
+        {
+            var assembly = Assembly.GetEntryAssembly();
+            type = assembly?.GetType(typeName) ?? throw new ArgumentException($"Type '{typeName}' not found.");
+        }
+
+        return type;
+    }
+
+    public static bool IsArrayOrList(Type type) => type.IsArray || (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(List<>));
+
+    public static Type ParseFromExpr(object expr)
+    {
+        if (expr is TomlTable t_expr)
+        {
+            return GetTypeByName(t_expr["type"].ToString()!);
+        }
+        else if (expr is TomlArray) return typeof(Array);
+        else return IsBuiltInType(expr.GetType()) ? expr.GetType() : throw new InvalidDataException("Invalid expr!");
     }
 }
