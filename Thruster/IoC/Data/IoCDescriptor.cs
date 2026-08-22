@@ -5,14 +5,15 @@ using System.Linq;
 using System.Reflection;
 
 using Thruster.Toolkit;
+
 using Tomlyn.Model;
 
 namespace Thruster.IoC.Data;
 
 /*
  * Descriptor of standard of IoC container object
- * IoC容器对象标准的描述类型，用于描述IoC容器中对象的类型和值信息
- * 
+ * IoC容器对象标准的描述器，用于描述IoC容器中对象的类型和值信息
+ * ------------------------------------------------------
  * 依据Category决定Value的值类型：
  * LITERAL: TypeMapper内置类型（内置类型的字面量）
  * CONSTRUCTOR: TomlTable（调用构造器传入的参数列表及构造类型）
@@ -44,7 +45,7 @@ public class IoCDescriptor(ValueCategory category, Type targetType, object? valu
      * Preparse CONSTRUCTOR expression, resolving them into constructor and dictionary of parameters
      * 预解析构造器调用的表达式，将其拆解为构造器对象和参数字典的形式
      */
-    public (ConstructorInfo, Dictionary<string, object>) PreparseConstructorExpression()
+    public (ConstructorInfo, Dictionary<string, object?>) PreparseConstructorExpression()
     {
         if (!this.IsCtor)
             throw new InvalidOperationException($"Cannot get constructor from a <{this.Category}> expression.");
@@ -80,9 +81,8 @@ public class IoCDescriptor(ValueCategory category, Type targetType, object? valu
         if (matched_ctor == null)
             throw new InvalidOperationException($"Matching constructor of type <{this.TargetType}> failed.");
 
-
         // 构造顺序正确的参数列表
-        var parameters_dict = new Dictionary<string, object>();
+        var parameters_dict = new Dictionary<string, object?>();
 
         foreach (var parameter in matched_ctor.GetParameters())
         {

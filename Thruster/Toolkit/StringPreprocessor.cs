@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Thruster.Toolkit;
 
@@ -38,5 +41,40 @@ public static class StringPreprocessor
             throw new ArgumentNullException("Identifier cannot be null or empty.");
         
         return identifier.Trim();
+    }
+
+    /*
+     * Convert large camel class name in .NET standard into small camel key name in Thruster.
+     * 将.NET标准中的大驼峰类名转化为蛇形的Thruster key形式
+     */
+    public static string PascalToSnakeCase(string input)
+    {
+        if (string.IsNullOrEmpty(input)) return input;
+
+        var result = new StringBuilder();
+
+        for (int i = 0; i < input.Length; i++)
+        {
+            char current = input[i];
+
+            if (char.IsUpper(current))
+            {
+                // 如果不是第一个字符，且前一个字符是小写或数字，则加下划线
+                if (i > 0 && (char.IsLower(input[i - 1]) || char.IsDigit(input[i - 1])))
+                {
+                    result.Append('_');
+                }
+                // 如果当前是大写，后一个是小写，且前一个也是大写（如 XMLParser -> xml_parser）
+                else if (i > 0 && i + 1 < input.Length &&
+                         char.IsUpper(input[i - 1]) && char.IsLower(input[i + 1]))
+                {
+                    result.Append('_');
+                }
+            }
+
+            result.Append(char.ToLowerInvariant(current));
+        }
+
+        return result.ToString();
     }
 }

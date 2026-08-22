@@ -5,6 +5,8 @@ using Tomlyn.Model;
 
 namespace Thruster.IoC.Data;
 
+using _curr = (ObjectPool Pool, AbstractConfiguration? Configuration);
+
 /*
  * Buffer for caching objects in the IoC container.
  * 缓存IoC容器的对象池
@@ -17,7 +19,7 @@ public class ObjectPool(string identifier)
     public static readonly ObjectPool GLOBAL_OBJECT_POOL = new ObjectPool("global");
     protected string Identifier { get; set; } = identifier;
     public Dictionary<string, object?> Dict { get; protected set; } = new Dictionary<string, object?>();
-    public static (ObjectPool, TomlTable?) Current { get; internal set; } = (GLOBAL_OBJECT_POOL, null);
+    public static _curr Current { get; internal set; } = (GLOBAL_OBJECT_POOL, null);
 
     public bool ContainsKey(string key)
     {

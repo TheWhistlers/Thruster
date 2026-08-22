@@ -5,7 +5,7 @@ using System.Text;
 namespace Thruster.IoC.Attributes;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct, AllowMultiple = false, Inherited = true)]
-public sealed class ComponentAttribute(string identifier) : Attribute
+public class ComponentAttribute(string? identifier = null) : Attribute
 {
-    public string Identifier { get; private set; } = identifier;
+    public string Identifier { get; set; } = identifier is null ? string.Empty : identifier;
 }

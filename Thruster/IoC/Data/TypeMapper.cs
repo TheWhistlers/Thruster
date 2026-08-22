@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Text;
+using Thruster.IoC.Exceptions;
 using Tomlyn.Model;
 
 namespace Thruster.IoC.Data;
@@ -67,14 +68,10 @@ public static class TypeMapper
          * 如果不是内置类型，则在当前程序集的类型中查找对应的类型
          */
         if (IsBuiltInType(typeName))
-        {
             type = GetBuiltInType(typeName);
-        }
         else
-        {
-            var assembly = Assembly.GetEntryAssembly();
-            type = assembly?.GetType(typeName) ?? throw new ArgumentException($"Type '{typeName}' not found.");
-        }
+            type = Type.GetType(typeName) ?? 
+                throw new ArgumentException($"Type '{typeName}' not found.");
 
         return type;
     }

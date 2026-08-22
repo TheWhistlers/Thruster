@@ -81,4 +81,25 @@ public static class Collections
 
         return true;
     }
+
+    /*
+     * for loop in LINQ form for array.
+     * LINQ形式的for循环
+     */
+    public static void For<T>(this T[] self, Action<T, int> operation)
+    {
+        for (int i = 0; i < self.Length; i++)
+            operation(self[i], i);
+    }
+
+    /*
+     * Extract properties/fields from an array of certain class.
+     * 提取出某个类组成的数组的某一属性/字段并组成新的数组
+     */
+    public static R[] Extract<T, R>(this T[] self, Func<T, R> extractor) where T : notnull where R : notnull
+    {
+        var result = new R[self.Length];
+        self.For((curr, i) => result[i] = extractor(curr));
+        return result;
+    } 
 }

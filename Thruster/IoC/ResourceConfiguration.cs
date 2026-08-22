@@ -1,9 +1,8 @@
 ﻿using Tomlyn.Model;
 using Tomlyn;
-
-using Thruster.IoC.Data;
 using Thruster.Toolkit;
 using System.IO;
+using Thruster.IoC.Data;
 
 namespace Thruster.IoC;
 
@@ -11,25 +10,18 @@ namespace Thruster.IoC;
  * IoC container based on TOML configuration files
  * 基于TOML配置文件的IoC容器
  */
-public class ResourceConfiguration
+public class ResourceConfiguration : AbstractConfiguration
 {
     /*
      * Path of the resource file. 
      * 配置文件的路径
      */
     public string Path { get; protected set; }
-    /*
-     * Enable lazy loading mode by default, the configuration file will only be parsed and objects will only be created when the GetObject method is called.
-     * 默认启用懒加载模式，只有在调用GetObject方法时才会解析配置文件并创建对象
-     */
-    public bool Lazy { get; protected set; }
 
-    protected TomlTable _config;
-    protected ObjectPool _pool;
+    internal TomlTable _config;
 
-    public ResourceConfiguration(string path, bool lazy = true, ObjectPool? pool = null)
+    public ResourceConfiguration(string path, bool lazy = true, ObjectPool? pool = null) : base(lazy, pool)
     {
-        this.Lazy = lazy;
         this.Path = StringPreprocessor.PreprocessPath(path);
 
         // Cache the contents under the config table to avoid re-parsing the configuration file every time GetObject() is called.        
@@ -43,13 +35,11 @@ public class ResourceConfiguration
         else
             throw new InvalidDataException("The configuration file does not contain a 'config' table.");
 
-        // Assign Global Object Pool automatically when not appointed.
-        // 不指定对象池时则自动分配全局对象池
-        if (pool == null)
-            this._pool = ObjectPool.GLOBAL_OBJECT_POOL;
-        else
-            this._pool = pool;
+        this.LazyInitialize();
+    }
 
+    protected override void LazyInitialize()
+    {
         // If it is not in lazy loading mode, then parse the configuration file and create all objects during initialization
         // 如果不是懒加载模式，则在初始化时就解析配置文件并创建所有对象
         if (!Lazy)
@@ -61,11 +51,11 @@ public class ResourceConfiguration
      * Get the object of the specified type from the configuration file. (only in the table 'config')
      * 从配置文件中获取指定类型的对象（仅config表下）
      */
-    public T GetObject<T>(string key) where T : notnull
+    public override T GetObject<T>(string key)
     {
         // Set the global object pool and context being manipulated to the current object pool and the current configuration context.
         // 设定全局正在操控的的对象池和上下文为当前的对象池和配置上下文
-        ObjectPool.Current = (this._pool, _config);
+        ObjectPool.Current = (this._pool, this);
         var identifier = StringPreprocessor.PreprocessIdentifier(key);
 
         // Return the object from the object pool if it already exists in the pool.

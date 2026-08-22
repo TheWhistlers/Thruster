@@ -15,6 +15,7 @@ complexity of application development.
 
 ## Quick Start
 
+### Configurations on TOML files.
 1. Download Thruster from Nuget
 2. In Main() function, we create an IoC container and load it (Attentions: lazy loading mode enabled by default)
 
@@ -130,3 +131,104 @@ dog = {
 ```
 
 In the above examples, even if you wirte these configurations disorderly, Thruster.IoC will find the correct referred object.
+
+### Configurtions on attribute annotations.
+
+1. Create divison with attribute **[Divide(namespaceId, divisonId)]**, which can be annotated on any class.
+
+2. Create an instance of AttributiveConfiguration with divison id.
+
+```c#
+var config = new AttributiveConfiguration("my_divison");
+```
+
+3. In namespace you have divided, you need to explicitly declare which class should be managed by IoC container with attribute **[Component(identifier)]**, 
+and it's worth noting that the identifier is *optional* , whose default value is the snake case of the component class. 
+
+    And you need to declare explicitly which property should be configured automatically with attribute **[Configure(identifier)]**, and identifier is *optional* as well.
+
+Example :
+
+```c#
+namespace MyNamespace;
+
+public class DataAccessor
+{
+    public string Save(string id)
+    {
+        return $"user_{id}";
+    }
+}
+
+[Component]
+public class DataService
+{
+    [Configure]
+    public DataAccessor Accessor { get; set; }
+
+    public string Register(string id)
+    {
+        this.Accessor.Save(id);
+    }
+}
+
+[Component]
+public class DataController
+{
+    [Configure]
+    public DataService Service { get; set; }
+
+    public string HandleRequest(string id)
+    {
+        this.Service.Register(id);
+    }
+}
+```
+
+4. AttribuiveConfiguration *doesn't support lazy loading* , because of the convention that unused component classes shouldn't exist.
+So, all the component classes will be loaded in the object pool.
+
+    And then you can use the default name ( which is *optional* and can be inferred by generic parameters ) or the name you assigned to get the instance.
+
+```c#
+var controller = config.GetObject<DataController>();
+Console.WriteLine(controller.HandleRequest("David"));
+```
+
+Run it and you will get the print of "user\<David\>".
+
+### Generic attributive configurations
+
+When you want to declare global configurations, the **AttibutiveConfiguration\<T\>** can be applied.
+
+1. Declare configurations in forms of *Fields* / *Methods* / *Properties* with attribute **[Data(identifier)]** to make it automatically loaded in your divison.
+
+```
+[Divison("my_divison")]
+public class AppConfig
+{
+    [Data]
+    public string AppVersion = "0.0.0.0";
+
+    [Data]
+    public List<string> Authors { get; set; } = [ "ABC", "DEF" ];
+
+    [Data("now")]
+    public string GetFormattedDateNow() => $"{DateTime.Now:D}";
+}
+```
+
+2. In examples above, you can use name *app_version* / *authors* / *now* to access, and values are singletons which is noteworthy.
+```c#
+[Data("new_person")]
+public Person GetNewPerson() => new Person("Jack", 18L);
+
+...
+
+var b = ReferenceEquals(config.GetObject<Person>("new_person"), config.GetObject<Person>("new_person"));
+Console.WriteLine(b);
+```
+
+In traditional method invocations, it will be false because it will return a new instance every time we invoke GetNewPerson()
+
+But in this way, it will be true because the value has been buffered before we invoke GetObject\<Person\>("new_person").

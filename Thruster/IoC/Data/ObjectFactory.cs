@@ -1,4 +1,8 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using Thruster.IoC.Attributes;
 using Thruster.IoC.Exceptions;
 
 using Tomlyn.Model;
@@ -6,11 +10,15 @@ using Tomlyn.Model;
 namespace Thruster.IoC.Data;
 
 /*
- * A factory for creating objects based on type and value information.
- * 基于类型和值信息创建对象的工厂
+ * A factory for creating objects.
+ * 创建对象的工厂
  */
 public static class ObjectFactory
 {
+    /*
+     * Create objects based on "type-value" IoC descriptor.
+     * 基于类型和值信息的IoC描述器创建对象
+     */
     public static object Create(IoCDescriptor info)
     {
         switch (info.Category)
@@ -27,7 +35,9 @@ public static class ObjectFactory
                 object? result = null;
 
                 var ref_target = info.GetReferenceName();
-                var (pool, ctx) = ObjectPool.Current;
+                var (pool, config) = ObjectPool.Current;
+                var ctx = ((ResourceConfiguration)config!)._config;
+
                 // 如果当前对象池中存在所引用对象则直接取出
                 if (pool.ContainsKey(ref_target))
                 {
@@ -48,5 +58,19 @@ public static class ObjectFactory
             default: 
                 throw new InvalidDataException($"Invalid IoC container object!");
         }
+    }
+
+    /*
+     * Create objects based on attributive IoC descriptor.
+     * 基于特性标注的IoC描述器创建对象
+     */
+    public static object Create(AttributiveIoCDescriptor info)
+    {
+        var emptyInstance = Activator.CreateInstance(info.TargetType) ?? 
+            throw new InvalidConfigurationException($"Cannot create empty instance of type<{info.TargetType.Name}, please check whether the constructor without parameters existed.>");
+
+        MethodInvocation.InvokeAll(info.Preparse(ref emptyInstance));
+
+        return emptyInstance;
     }
 }
